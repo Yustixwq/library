@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>JUSTYA LIBRARY</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<div class="logo">JUSTYA LIBRARY</div>
+
+<input id="search" placeholder="Search books...">
+
+<div class="top-btns">
+<button onclick="toggleTheme()">🌙</button>
+<button onclick="showFav()">❤️</button>
+<button onclick="randomBook()">🎲</button>
+</div>
+</header>
+
+<div class="filters">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('fantasy')">Fantasy</button>
+<button onclick="filter('sci')">Sci-Fi</button>
+<button onclick="filter('classic')">Classic</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+<div class="close" onclick="closeModal()">✖</div>
+<iframe id="reader"></iframe>
+</div>
+
+<script>
+
+let books = [];
+let filtered = [];
+let fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+// 📚 генерація книг
+for(let i=1;i<=120;i++){
+books.push({
+title:"Book " + i,
+genre:["fantasy","sci","classic"][i%3],
+id:"B"+i,
+img:`https://picsum.photos/200/300?random=${i}`
+});
+}
+
+filtered = books;
+
+// ================== RENDER ==================
+function render(){
+const grid = document.getElementById("grid");
+grid.innerHTML="";
+
+filtered.forEach((b,i)=>{
+
+const liked = fav.includes(b.id);
+
+grid.innerHTML += `
+<div class="card" style="animation-delay:${i*0.02}s">
+
+<div class="img-wrap" onclick="openBook('${b.id}')">
+<img src="${b.img}">
+</div>
+
+<div class="info">
+<p>${b.title}</p>
+
+<div class="actions">
+<span class="heart ${liked?'active':''}" 
+onclick="toggleFav(event,'${b.id}',this)">♥</span>
+</div>
+
+</div>
+
+</div>`;
+});
+
+}
+
+// ================== FILTER ==================
+function filter(g){
+filtered = g==="all" ? books : books.filter(b=>b.genre===g);
+render();
+}
+
+// ================== SEARCH ==================
+document.getElementById("search").addEventListener("input",e=>{
+let val = e.target.value.toLowerCase();
+filtered = books.filter(b=>b.title.toLowerCase().includes(val));
+render();
+});
+
+// ================== FAVORITES ==================
+function toggleFav(e,id,el){
+e.stopPropagation();
+
+if(fav.includes(id)){
+fav = fav.filter(f=>f!==id);
+el.classList.remove("active");
+} else {
+fav.push(id);
+el.classList.add("active");
+}
+
+localStorage.setItem("fav",JSON.stringify(fav));
+}
+
+// ================== SHOW FAVORITES ==================
+function showFav(){
+filtered = books.filter(b=>fav.includes(b.id));
+render();
+}
+
+// ================== RANDOM ==================
+function randomBook(){
+const b = books[Math.floor(Math.random()*books.length)];
+openBook(b.id);
+}
+
+// ================== OPEN BOOK ==================
+function openBook(id){
+document.getElementById("modal").style.display="flex";
+document.getElementById("reader").src =
+"https://openlibrary.org/works/"+id;
+}
+
+// ================== CLOSE ==================
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+// ================== THEME ==================
+function toggleTheme(){
+document.body.classList.toggle("light");
+}
+
+render();
+
+</script>
+
+</body>
+</html>
